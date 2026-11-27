@@ -38,7 +38,7 @@ Karena aplikasi ini dibangun secara mandiri dalam satu file HTML (*single-file p
 1. **Buka Langsung di Browser**
    - Cukup klik dua kali (double click) file:
      ```text
-     pixelforge_local_client_side_image_processor (1).html
+     index.html
      ```
    - Atau klik kanan file tersebut ➡️ **Open With** ➡️ pilih peramban modern favorit Anda (Google Chrome, Microsoft Edge, Mozilla Firefox, Brave, Safari, dll).
 2. **Tidak Memerlukan Server Backend**
