@@ -620,6 +620,31 @@
 
             <!-- Fine-Tune Sliders -->
             <div class="space-y-3 pt-1">
+              <!-- Sharpen / Ketajaman Gambar -->
+              <div class="space-y-1.5 p-2.5 rounded-2xl bg-limeAccent/[0.07] border border-limeAccent/20">
+                <div class="flex justify-between items-center text-xs font-semibold">
+                  <span class="text-limeAccent flex items-center gap-1.5">
+                    <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                    <span>Ketajaman Piksel (Sharpen)</span>
+                  </span>
+                  <span id="val-sharpen" class="font-mono text-[11px] font-bold text-limeAccent bg-limeAccent/15 px-2 py-0.5 rounded-md">0%</span>
+                </div>
+                <input id="slider-sharpen" type="range" min="0" max="100" value="0" class="studio-slider" />
+                <div class="flex justify-between font-mono text-[9px] text-zinc-500">
+                  <span>Normal</span>
+                  <span>Jernih & Tajam (No Blur)</span>
+                </div>
+              </div>
+
+              <!-- Clarity / Micro Contrast -->
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs font-medium">
+                  <span class="text-zinc-400">Kejelasan Detail (Clarity)</span>
+                  <span id="val-clarity" class="font-mono text-[11px] text-zinc-200">0%</span>
+                </div>
+                <input id="slider-clarity" type="range" min="0" max="100" value="0" class="studio-slider" />
+              </div>
+
               <!-- Brightness -->
               <div class="space-y-1.5">
                 <div class="flex justify-between text-xs font-medium">
@@ -798,6 +823,8 @@
         lockAspect: true,
         activePreset: null,
         filters: {
+          sharpen: 0,
+          clarity: 0,
           brightness: 100,
           contrast: 100,
           saturation: 100,
@@ -870,13 +897,56 @@
         }
 
         buildFilterString(filters) {
+          const effContrast = filters.contrast + (filters.clarity * 0.3);
           return [
             `brightness(${filters.brightness}%)`,
-            `contrast(${filters.contrast}%)`,
+            `contrast(${effContrast}%)`,
             `saturate(${filters.saturation}%)`,
             `grayscale(${filters.grayscale}%)`,
             `blur(${filters.blur}px)`,
           ].join(' ');
+        }
+
+        applySharpenConvolution(ctx, width, height, amount) {
+          if (!amount || amount <= 0) return;
+          try {
+            const imgData = ctx.getImageData(0, 0, width, height);
+            const d = imgData.data;
+            const outputData = ctx.createImageData(width, height);
+            const out = outputData.data;
+
+            // Fast clone buffer
+            out.set(d);
+
+            // Factor: amount normalized (0 to 1) -> sharp power (0 to 1.5)
+            const k = (amount / 100) * 1.5;
+            const center = 1 + 4 * k;
+            const neg = -k;
+
+            const w4 = width * 4;
+
+            for (let y = 1; y < height - 1; y++) {
+              const rowIdx = y * w4;
+              for (let x = 1; x < width - 1; x++) {
+                const i = rowIdx + (x * 4);
+
+                // Convolution matrix:
+                // [  0,   neg,    0  ]
+                // [ neg, center, neg ]
+                // [  0,   neg,    0  ]
+                for (let c = 0; c < 3; c++) {
+                  const val =
+                    d[i + c] * center +
+                    (d[i - 4 + c] + d[i + 4 + c] + d[i - w4 + c] + d[i + w4 + c]) * neg;
+                  out[i + c] = val < 0 ? 0 : val > 255 ? 255 : val;
+                }
+                out[i + 3] = d[i + 3]; // Preserve alpha
+              }
+            }
+            ctx.putImageData(outputData, 0, 0);
+          } catch (e) {
+            console.warn('Canvas pixel sharpen bypassed:', e);
+          }
         }
 
         render(options) {
@@ -902,6 +972,11 @@
           this.ctx.filter = this.buildFilterString(filters);
           this.ctx.drawImage(this.sourceImage, 0, 0, targetW, targetH);
           this.ctx.restore();
+
+          // Apply pixel-level edge sharpening if sharpen is active
+          if (filters.sharpen > 0) {
+            this.applySharpenConvolution(this.ctx, targetW, targetH, filters.sharpen);
+          }
 
           const normalizedQuality = Math.min(1, Math.max(0.01, quality / 100));
 
@@ -1072,6 +1147,10 @@
         studioPresetButtons: document.querySelectorAll('.studio-preset-btn'),
         btnAutoEnhance: document.getElementById('btn-auto-enhance'),
         btnResetFilters: document.getElementById('btn-reset-filters'),
+        sliderSharpen: document.getElementById('slider-sharpen'),
+        valSharpen: document.getElementById('val-sharpen'),
+        sliderClarity: document.getElementById('slider-clarity'),
+        valClarity: document.getElementById('val-clarity'),
         sliderBrightness: document.getElementById('slider-brightness'),
         valBrightness: document.getElementById('val-brightness'),
         sliderContrast: document.getElementById('slider-contrast'),
@@ -1512,11 +1591,11 @@
       };
 
       const STUDIO_LOOKS = {
-        vivid: { brightness: 105, contrast: 115, saturation: 132, grayscale: 0, blur: 0 },
-        crisp: { brightness: 103, contrast: 126, saturation: 112, grayscale: 0, blur: 0 },
-        cinema: { brightness: 96, contrast: 122, saturation: 88, grayscale: 0, blur: 0 },
-        noir: { brightness: 106, contrast: 132, saturation: 0, grayscale: 100, blur: 0 },
-        soft: { brightness: 108, contrast: 92, saturation: 94, grayscale: 0, blur: 0.5 },
+        vivid: { sharpen: 25, clarity: 20, brightness: 105, contrast: 115, saturation: 132, grayscale: 0, blur: 0 },
+        crisp: { sharpen: 55, clarity: 35, brightness: 103, contrast: 126, saturation: 112, grayscale: 0, blur: 0 },
+        cinema: { sharpen: 20, clarity: 15, brightness: 96, contrast: 122, saturation: 88, grayscale: 0, blur: 0 },
+        noir: { sharpen: 30, clarity: 25, brightness: 106, contrast: 132, saturation: 0, grayscale: 100, blur: 0 },
+        soft: { sharpen: 0, clarity: 0, brightness: 108, contrast: 92, saturation: 94, grayscale: 0, blur: 0.5 },
       };
 
       function setActiveStudioPreset(presetId) {
@@ -1534,6 +1613,12 @@
       }
 
       function syncFilterControlsUI() {
+        dom.sliderSharpen.value = state.filters.sharpen;
+        dom.valSharpen.textContent = `${state.filters.sharpen}%`;
+
+        dom.sliderClarity.value = state.filters.clarity;
+        dom.valClarity.textContent = `${state.filters.clarity}%`;
+
         dom.sliderBrightness.value = state.filters.brightness;
         dom.valBrightness.textContent = `${state.filters.brightness}%`;
 
@@ -1573,6 +1658,8 @@
       });
 
       const filterBindings = [
+        { slider: dom.sliderSharpen, valEl: dom.valSharpen, key: 'sharpen', unit: '%' },
+        { slider: dom.sliderClarity, valEl: dom.valClarity, key: 'clarity', unit: '%' },
         { slider: dom.sliderBrightness, valEl: dom.valBrightness, key: 'brightness', unit: '%' },
         { slider: dom.sliderContrast, valEl: dom.valContrast, key: 'contrast', unit: '%' },
         { slider: dom.sliderSaturation, valEl: dom.valSaturation, key: 'saturation', unit: '%' },
@@ -1593,7 +1680,7 @@
       });
 
       dom.btnResetFilters.addEventListener('click', () => {
-        state.filters = { brightness: 100, contrast: 100, saturation: 100, grayscale: 0, blur: 0 };
+        state.filters = { sharpen: 0, clarity: 0, brightness: 100, contrast: 100, saturation: 100, grayscale: 0, blur: 0 };
         syncFilterControlsUI();
         setActiveStudioPreset(null);
         scheduleRender(true);
