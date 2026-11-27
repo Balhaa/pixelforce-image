@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PixelForge Local — Client-Side Studio Image Processor</title>
+  <title>PixelForge Ultra — Client-Side Next-Gen Studio Image Processor</title>
 
-  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <!-- Google Fonts: Inter Display, Plus Jakarta Sans & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -22,12 +22,34 @@
             mono: ['"JetBrains Mono"', 'monospace'],
           },
           colors: {
-            obsidian: '#09090B',
-            zincSurface: '#121215',
-            zincElevated: '#18181C',
+            obsidian: '#070709',
+            surfaceCard: 'rgba(17, 17, 23, 0.72)',
+            surfaceElevated: 'rgba(26, 26, 36, 0.82)',
             limeAccent: '#A3E635',
-            amberAccent: '#F59E0B',
+            cyanAccent: '#38BDF8',
+            violetAccent: '#A855F7',
           },
+          animation: {
+            'glow-pulse': 'glowPulse 8s ease-in-out infinite',
+            'spin-slow': 'spin 18s linear infinite',
+            'float-slow': 'floatSlow 6s ease-in-out infinite',
+            'gradient-flow': 'gradientFlow 12s ease infinite',
+          },
+          keyframes: {
+            glowPulse: {
+              '0%, 100%': { opacity: '0.35', transform: 'scale(1)' },
+              '50%': { opacity: '0.65', transform: 'scale(1.08)' },
+            },
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-8px)' },
+            },
+            gradientFlow: {
+              '0%': { backgroundPosition: '0% 50%' },
+              '50%': { backgroundPosition: '100% 50%' },
+              '100%': { backgroundPosition: '0% 50%' },
+            }
+          }
         },
       },
     };
@@ -38,10 +60,9 @@
 
   <style>
     :root {
-      --bg-obsidian: #09090B;
-      --surface-panel: #121215;
-      --border-subtle: rgba(255, 255, 255, 0.08);
+      --bg-dark: #070709;
       --accent-lime: #A3E635;
+      --accent-glow: rgba(163, 230, 53, 0.35);
     }
 
     * {
@@ -50,65 +71,127 @@
     }
 
     body {
-      background-color: var(--bg-obsidian);
+      background-color: var(--bg-dark);
       color: #F4F4F5;
       font-family: 'Plus Jakarta Sans', sans-serif;
       overflow-x: hidden;
+      min-height: 100vh;
     }
 
-    /* Subtle Studio Dot-Grid Canvas Pattern */
-    .studio-dot-grid {
-      background-color: #09090B;
-      background-image: radial-gradient(rgba(255, 255, 255, 0.11) 1px, transparent 1px);
-      background-size: 20px 20px;
+    /* Ambient Dynamic Mesh Glow */
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .ambient-sphere-1 {
+      position: absolute;
+      top: -120px;
+      left: 15%;
+      width: 550px;
+      height: 550px;
+      background: radial-gradient(circle, rgba(163, 230, 53, 0.12) 0%, rgba(163, 230, 53, 0) 70%);
+      filter: blur(80px);
+    }
+    .ambient-sphere-2 {
+      position: absolute;
+      bottom: -150px;
+      right: 10%;
+      width: 650px;
+      height: 650px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.09) 0%, rgba(56, 189, 248, 0) 70%);
+      filter: blur(90px);
+    }
+    .ambient-sphere-3 {
+      position: absolute;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.06) 0%, rgba(168, 85, 247, 0) 70%);
+      filter: blur(100px);
     }
 
-    /* Custom Precision Range Sliders */
+    /* Modern Matrix Dot-Grid Background Pattern */
+    .studio-matrix-grid {
+      background-image: 
+        radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 24px 24px, 120px 120px, 120px 120px;
+    }
+
+    /* Glassmorphic Surfaces with multi-layered specular highlights */
+    .glass-panel {
+      background: rgba(14, 15, 20, 0.72);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 
+        0 24px 50px -12px rgba(0, 0, 0, 0.7),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+    }
+
+    .glass-panel-elevated {
+      background: rgba(22, 23, 31, 0.85);
+      backdrop-filter: blur(24px) saturate(190%);
+      -webkit-backdrop-filter: blur(24px) saturate(190%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 
+        0 30px 60px -15px rgba(0, 0, 0, 0.8),
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    /* Smooth Interactive Range Sliders */
     input[type="range"].studio-slider {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 5px;
-      background: rgba(255, 255, 255, 0.09);
+      height: 6px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.12));
       border-radius: 999px;
       outline: none;
       cursor: pointer;
+      position: relative;
     }
 
     input[type="range"].studio-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
       background: #A3E635;
       border: 2px solid #09090B;
-      box-shadow: 0 0 0 2px rgba(163, 230, 53, 0.25), 0 4px 10px rgba(0, 0, 0, 0.5);
+      box-shadow: 0 0 14px rgba(163, 230, 53, 0.6), 0 2px 6px rgba(0, 0, 0, 0.6);
       cursor: grab;
-      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease;
+      transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease;
     }
 
     input[type="range"].studio-slider::-webkit-slider-thumb:hover {
-      transform: scale(1.18);
-      box-shadow: 0 0 0 4px rgba(163, 230, 53, 0.35), 0 4px 12px rgba(0, 0, 0, 0.6);
+      transform: scale(1.22);
+      box-shadow: 0 0 20px rgba(163, 230, 53, 0.85), 0 4px 10px rgba(0, 0, 0, 0.8);
     }
 
     input[type="range"].studio-slider::-webkit-slider-thumb:active {
       cursor: grabbing;
-      transform: scale(1.08);
+      transform: scale(1.05);
     }
 
     input[type="range"].studio-slider::-moz-range-thumb {
-      width: 16px;
-      height: 16px;
+      width: 17px;
+      height: 17px;
       border-radius: 50%;
       background: #A3E635;
       border: 2px solid #09090B;
-      box-shadow: 0 0 0 2px rgba(163, 230, 53, 0.25);
+      box-shadow: 0 0 14px rgba(163, 230, 53, 0.6);
       cursor: grab;
     }
 
-    /* Custom Scrollbar for Inspector */
+    /* Smooth Scrollbar */
     .studio-scroll::-webkit-scrollbar {
       width: 5px;
     }
@@ -120,22 +203,22 @@
       border-radius: 999px;
     }
     .studio-scroll::-webkit-scrollbar-thumb:hover {
-      background: rgba(255, 255, 255, 0.24);
+      background: rgba(163, 230, 53, 0.4);
     }
 
-    /* Transparency Checkerboard behind image preview */
+    /* Transparency Checkerboard */
     .alpha-checkerboard {
-      background-color: #141417;
+      background-color: #0F1015;
       background-image:
-        linear-gradient(45deg, #1d1d22 25%, transparent 25%),
-        linear-gradient(-45deg, #1d1d22 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #1d1d22 75%),
-        linear-gradient(-45deg, transparent 75%, #1d1d22 75%);
-      background-size: 16px 16px;
-      background-position: 0 0, 0 8px, 8px -8px, -8px 0px;
+        linear-gradient(45deg, #181920 25%, transparent 25%),
+        linear-gradient(-45deg, #181920 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #181920 75%),
+        linear-gradient(-45deg, transparent 75%, #181920 75%);
+      background-size: 18px 18px;
+      background-position: 0 0, 0 9px, 9px -9px, -9px 0px;
     }
 
-    /* Hide number input arrows */
+    /* Hide Number Input Arrows */
     input[type="number"]::-webkit-inner-spin-button,
     input[type="number"]::-webkit-outer-spin-button {
       -webkit-appearance: none;
@@ -145,369 +228,451 @@
       -moz-appearance: textfield;
     }
 
-    /* Smooth Spring-Like CSS Transitions (Works 100% offline/file://) */
-    .spring-pill {
-      transition: transform 0.35s cubic-bezier(0.22, 1.35, 0.36, 1);
+    /* Animated Border Gradients */
+    .glow-card {
+      position: relative;
     }
-    .spring-pop {
-      transition: transform 0.3s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.25s ease;
+    .glow-card::before {
+      content: '';
+      position: absolute;
+      inset: -1px;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(135deg, rgba(163, 230, 53, 0.35), transparent 40%, rgba(56, 189, 248, 0.25));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+    }
+
+    /* Micro Animations */
+    .spring-trans {
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .shimmer-btn {
+      position: relative;
+      overflow: hidden;
+    }
+    .shimmer-btn::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        60deg,
+        transparent,
+        rgba(255, 255, 255, 0.22),
+        transparent
+      );
+      transform: translateX(-100%);
+      transition: transform 0.65s ease;
+    }
+    .shimmer-btn:hover::after {
+      transform: translateX(100%);
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-obsidian text-zinc-100 selection:bg-limeAccent/30 selection:text-limeAccent">
+<body class="min-h-screen flex flex-col bg-[#070709] text-zinc-100 selection:bg-limeAccent/30 selection:text-limeAccent relative">
 
-  <!-- Hidden File Input (Broad accept for maximum local OS compatibility) -->
+  <!-- Ambient Ambient Radial Glow Canvas Layers -->
+  <div class="ambient-glow">
+    <div class="ambient-sphere-1 animate-glow-pulse"></div>
+    <div class="ambient-sphere-2 animate-glow-pulse" style="animation-delay: 3s;"></div>
+    <div class="ambient-sphere-3 animate-glow-pulse" style="animation-delay: 5s;"></div>
+  </div>
+
+  <!-- Hidden File Input -->
   <input type="file" id="file-input" accept="image/*" class="hidden" />
 
-  <!-- Minimalist Top Bar -->
-  <header class="sticky top-0 z-40 h-14 px-4 sm:px-6 border-b border-white/[0.08] bg-[#09090B]/85 backdrop-blur-xl flex items-center justify-between">
-    <!-- Left: Brand Identity -->
-    <div class="flex items-center gap-3">
-      <div class="w-8 h-8 rounded-xl bg-limeAccent/10 border border-limeAccent/30 flex items-center justify-center shadow-[0_0_20px_rgba(163,230,53,0.15)]">
-        <i data-lucide="aperture" class="w-4 h-4 text-limeAccent"></i>
+  <!-- Ultra Modern Navbar -->
+  <header class="sticky top-0 z-40 h-16 px-4 sm:px-8 border-b border-white/[0.07] bg-[#070709]/80 backdrop-blur-2xl flex items-center justify-between">
+    <!-- Brand -->
+    <div class="flex items-center gap-3.5">
+      <div class="relative group cursor-pointer">
+        <div class="absolute -inset-1 rounded-2xl bg-gradient-to-r from-limeAccent/40 to-cyanAccent/40 blur-sm opacity-60 group-hover:opacity-100 transition duration-300"></div>
+        <div class="relative w-9 h-9 rounded-xl bg-[#121319] border border-white/[0.15] flex items-center justify-center shadow-lg">
+          <i data-lucide="sparkles" class="w-4 h-4 text-limeAccent animate-spin-slow"></i>
+        </div>
       </div>
-      <div class="flex items-baseline gap-2">
-        <span class="font-semibold tracking-tight text-sm sm:text-base text-white">PixelForge</span>
-        <span class="text-[11px] font-mono uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-white/[0.06] text-zinc-400 border border-white/[0.06]">Local</span>
+      <div class="flex flex-col">
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold tracking-tight text-base sm:text-lg bg-gradient-to-r from-white via-zinc-200 to-zinc-400 bg-clip-text text-transparent">PixelForge</span>
+          <span class="text-[10px] font-mono uppercase font-bold tracking-widest px-2 py-0.5 rounded-full bg-limeAccent/15 text-limeAccent border border-limeAccent/30 shadow-[0_0_12px_rgba(163,230,53,0.2)]">PRO</span>
+        </div>
+        <span class="hidden sm:inline text-[11px] text-zinc-500 font-mono">Ultra-Fast Client Engine</span>
       </div>
     </div>
 
-    <!-- Center: Offline Security Badge -->
-    <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#121215]/90 border border-white/[0.08] text-xs text-zinc-300">
+    <!-- Center Badge: Real Zero-Server Guarantee -->
+    <div class="hidden md:flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/[0.03] border border-white/[0.08] text-xs text-zinc-300 backdrop-blur-md shadow-inner">
       <span class="relative flex h-2 w-2">
-        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-        <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-limeAccent opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-2 w-2 bg-limeAccent"></span>
       </span>
-      <span class="font-medium tracking-tight">100% Offline • Zero Server Upload</span>
+      <span class="font-medium tracking-wide">100% Client-Side Memory</span>
+      <span class="text-zinc-600">•</span>
+      <span class="text-zinc-400 font-mono text-[11px]">Hardware Accelerated</span>
     </div>
 
-    <!-- Right: Actions -->
-    <div class="flex items-center gap-2">
-      <button id="btn-open-guide" type="button" title="Panduan & Kegunaan Sistem" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/[0.08] transition-colors cursor-pointer">
+    <!-- Actions -->
+    <div class="flex items-center gap-2.5">
+      <button id="btn-open-guide" type="button" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.04] hover:bg-white/[0.09] active:scale-95 text-zinc-300 border border-white/[0.09] transition-all cursor-pointer">
         <i data-lucide="book-open" class="w-3.5 h-3.5 text-limeAccent"></i>
         <span>Panduan</span>
       </button>
 
-      <button id="btn-paste-clipboard" type="button" title="Tempel dari Clipboard (Ctrl+V)" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/[0.08] transition-colors cursor-pointer">
-        <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-zinc-400"></i>
+      <button id="btn-paste-clipboard" type="button" title="Tempel dari Clipboard (Ctrl+V)" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/[0.04] hover:bg-white/[0.09] active:scale-95 text-zinc-300 border border-white/[0.09] transition-all cursor-pointer">
+        <i data-lucide="clipboard-paste" class="w-3.5 h-3.5 text-cyanAccent"></i>
         <span class="hidden sm:inline">Paste</span>
-        <kbd class="hidden lg:inline-block font-mono text-[10px] px-1.5 py-0.2 rounded bg-black/50 text-zinc-400 border border-white/10">⌘V</kbd>
+        <kbd class="hidden lg:inline-block font-mono text-[10px] px-1.5 py-0.5 rounded bg-black/60 text-zinc-400 border border-white/10 font-bold">⌘V</kbd>
       </button>
 
-      <button id="btn-reset-image" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-white/[0.05] hover:bg-white/[0.1] text-zinc-200 border border-white/[0.08] transition-colors cursor-pointer">
-        <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-limeAccent"></i>
-        <span>New Image</span>
+      <button id="btn-reset-image" type="button" class="hidden inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-limeAccent/10 hover:bg-limeAccent/20 active:scale-95 text-limeAccent border border-limeAccent/30 transition-all cursor-pointer">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        <span>Ganti Gambar</span>
       </button>
     </div>
   </header>
 
-  <!-- Main Workspace -->
-  <main class="flex-1 flex flex-col lg:flex-row relative studio-dot-grid overflow-hidden">
+  <!-- Main Studio Workspace -->
+  <main class="flex-1 flex flex-col lg:flex-row relative studio-matrix-grid overflow-hidden z-10">
 
-    <!-- Center Interactive Stage -->
-    <section id="workspace-stage" class="flex-1 relative flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 min-h-[55vh] lg:min-h-[calc(100vh-3.5rem)] select-none">
+    <!-- Center Stage Area -->
+    <section id="workspace-stage" class="flex-1 relative flex flex-col items-center justify-center p-4 sm:p-8 min-h-[60vh] lg:min-h-[calc(100vh-4rem)] select-none">
 
-      <!-- STATE 1: Magnetic Dropzone -->
-      <div id="dropzone-container" class="w-full max-w-xl">
-        <label for="file-input" id="dropzone-card" role="button" tabindex="0" aria-label="Unggah atau seret gambar ke sini"
-          class="block group relative rounded-3xl bg-[#121215]/85 backdrop-blur-xl border border-dashed border-white/[0.14] hover:border-limeAccent/60 p-8 sm:p-12 text-center cursor-pointer transition-all shadow-[0_24px_60px_rgba(0,0,0,0.65)]">
+      <!-- STATE 1: Hero Modern Dropzone Card -->
+      <div id="dropzone-container" class="w-full max-w-xl transition-all duration-500 animate-float-slow">
+        <div class="relative group">
+          <!-- Ambient Card Backglow -->
+          <div class="absolute -inset-1 rounded-[32px] bg-gradient-to-r from-limeAccent/30 via-cyanAccent/20 to-violetAccent/30 blur-xl opacity-40 group-hover:opacity-75 transition duration-500"></div>
 
-          <!-- Subtle Top-Left & Bottom-Right Precision Crosshairs -->
-          <span class="absolute top-4 left-4 text-zinc-600 font-mono text-xs select-none">+</span>
-          <span class="absolute top-4 right-4 text-zinc-600 font-mono text-xs select-none">+</span>
-          <span class="absolute bottom-4 left-4 text-zinc-600 font-mono text-xs select-none">+</span>
-          <span class="absolute bottom-4 right-4 text-zinc-600 font-mono text-xs select-none">+</span>
+          <label for="file-input" id="dropzone-card" role="button" tabindex="0" aria-label="Unggah atau seret gambar ke sini"
+            class="relative block rounded-[30px] glass-panel-elevated p-8 sm:p-12 text-center cursor-pointer transition-all duration-300 group-hover:scale-[1.01] border border-white/[0.14] group-hover:border-limeAccent/60">
 
-          <!-- Magnetic Icon Container -->
-          <div id="dropzone-icon-wrap" class="spring-pop mx-auto mb-6 w-16 h-16 rounded-2xl bg-[#18181C] border border-white/[0.08] flex items-center justify-center shadow-inner group-hover:border-limeAccent/40 group-hover:-translate-y-1">
-            <i data-lucide="image-plus" class="w-7 h-7 text-limeAccent"></i>
-          </div>
+            <!-- High-Tech Corner Crosshairs -->
+            <span class="absolute top-5 left-5 text-zinc-600 font-mono text-xs select-none">⌜</span>
+            <span class="absolute top-5 right-5 text-zinc-600 font-mono text-xs select-none">⌝</span>
+            <span class="absolute bottom-5 left-5 text-zinc-600 font-mono text-xs select-none">⌞</span>
+            <span class="absolute bottom-5 right-5 text-zinc-600 font-mono text-xs select-none">⌟</span>
 
-          <h1 class="text-lg sm:text-xl font-semibold text-white tracking-tight mb-2">
-            Drop gambar ke studio kanvas
-          </h1>
-          <p class="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto leading-relaxed mb-6">
-            Klik untuk memilih file, seret & lepas gambar, atau tekan <span class="font-mono text-zinc-200 bg-white/[0.06] px-1.5 py-0.5 rounded border border-white/10">Ctrl + V</span> langsung dari clipboard Anda.
-          </p>
+            <!-- Pulsing Icon Container -->
+            <div id="dropzone-icon-wrap" class="mx-auto mb-6 w-20 h-20 rounded-2xl bg-gradient-to-b from-white/[0.08] to-white/[0.02] border border-white/[0.12] flex items-center justify-center shadow-2xl group-hover:scale-110 group-hover:border-limeAccent/60 transition-all duration-300">
+              <i data-lucide="image-up" class="w-8 h-8 text-limeAccent"></i>
+            </div>
 
-          <!-- Supported Formats Pills -->
-          <div class="flex flex-wrap items-center justify-center gap-2 mb-6">
-            <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.07] text-zinc-400">PNG</span>
-            <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.07] text-zinc-400">JPEG</span>
-            <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.07] text-zinc-400">WEBP</span>
-            <span class="font-mono text-[11px] px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/[0.07] text-zinc-400">AVIF</span>
-          </div>
+            <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight mb-2.5">
+              Tarik & Letakkan Gambar ke Studio
+            </h1>
+            <p class="text-xs sm:text-sm text-zinc-400 max-w-md mx-auto leading-relaxed mb-6 font-normal">
+              Kompresi, konversi format modern, dan resize hingga <span class="text-limeAccent font-semibold">8K UHD (7680px)</span> langsung di browser Anda dengan kecepatan maksimal.
+            </p>
 
-          <span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-limeAccent text-obsidian font-semibold text-xs sm:text-sm shadow-[0_8px_24px_rgba(163,230,53,0.25)] group-hover:brightness-105 transition">
-            <i data-lucide="folder-open" class="w-4 h-4"></i>
-            <span>Pilih File Lokal</span>
-          </span>
-        </label>
+            <!-- Format Badges -->
+            <div class="flex flex-wrap items-center justify-center gap-2 mb-7">
+              <span class="font-mono text-[11px] font-semibold px-3 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-300">WEBP</span>
+              <span class="font-mono text-[11px] font-semibold px-3 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-300">AVIF</span>
+              <span class="font-mono text-[11px] font-semibold px-3 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-300">PNG</span>
+              <span class="font-mono text-[11px] font-semibold px-3 py-1 rounded-lg bg-white/[0.04] border border-white/[0.08] text-zinc-300">JPEG</span>
+            </div>
+
+            <!-- Call to action button -->
+            <div class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-limeAccent text-obsidian font-bold text-sm shadow-[0_10px_30px_rgba(163,230,53,0.35)] group-hover:shadow-[0_12px_40px_rgba(163,230,53,0.5)] group-hover:scale-105 active:scale-95 transition-all shimmer-btn">
+              <i data-lucide="folder-open" class="w-4 h-4"></i>
+              <span>Pilih Gambar dari Disk</span>
+            </div>
+            
+            <div class="mt-4 text-[11px] text-zinc-500 font-mono">
+              Bisa langsung tekan <kbd class="px-1.5 py-0.5 rounded bg-white/[0.08] text-zinc-300 border border-white/10 font-sans">Ctrl + V</kbd> untuk paste screenshot
+            </div>
+          </label>
+        </div>
       </div>
 
-      <!-- STATE 2: Interactive Before / After Split-Slider Viewport -->
-      <div id="editor-stage" class="hidden w-full h-full flex flex-col items-center justify-center gap-4">
+      <!-- STATE 2: Interactive Before / After Split-Slider Stage -->
+      <div id="editor-stage" class="hidden w-full h-full flex flex-col items-center justify-center gap-4 transition-opacity duration-300">
 
-        <!-- Top Floating Telemetry Pill -->
-        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-3.5 py-2 rounded-2xl bg-[#121215]/90 backdrop-blur-xl border border-white/[0.08] shadow-xl text-xs">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-zinc-500"></span>
-            <span class="text-zinc-400">Original:</span>
-            <span id="stat-orig-size" class="font-mono font-medium text-zinc-200">0 KB</span>
+        <!-- Top Real-Time Telemetry Bar -->
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 px-5 py-2.5 rounded-2xl glass-panel-elevated shadow-2xl text-xs border border-white/[0.12] transition-all">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-zinc-500 shadow-sm"></span>
+            <span class="text-zinc-400">Asli:</span>
+            <span id="stat-orig-size" class="font-mono font-semibold text-zinc-200">0 KB</span>
           </div>
 
-          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-zinc-600"></i>
+          <i data-lucide="chevrons-right" class="w-4 h-4 text-zinc-600"></i>
 
-          <div class="flex items-center gap-1.5">
-            <span class="w-2 h-2 rounded-full bg-limeAccent"></span>
-            <span class="text-zinc-400">Output:</span>
-            <span id="stat-new-size" class="font-mono font-semibold text-white">Menghitung...</span>
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-limeAccent shadow-[0_0_8px_rgba(163,230,53,0.8)]"></span>
+            <span class="text-zinc-400">Hasil:</span>
+            <span id="stat-new-size" class="font-mono font-bold text-white">Menghitung...</span>
           </div>
 
-          <!-- Savings / Delta Badge -->
-          <span id="stat-delta-badge" class="font-mono text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+          <!-- Savings Badge -->
+          <span id="stat-delta-badge" class="font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-sm">
             0%
           </span>
 
-          <span class="hidden sm:inline text-white/10">|</span>
+          <span class="hidden sm:inline text-white/15">|</span>
 
-          <span id="stat-dimensions" class="hidden sm:inline font-mono text-[11px] text-zinc-400">
-            0 × 0 px
-          </span>
+          <div class="hidden sm:flex items-center gap-1.5 font-mono text-[11px] text-zinc-300">
+            <i data-lucide="ratio" class="w-3.5 h-3.5 text-cyanAccent"></i>
+            <span id="stat-dimensions">0 × 0 px</span>
+          </div>
         </div>
 
-        <!-- Comparison Viewport Frame -->
-        <div id="comparison-wrapper" class="relative rounded-2xl overflow-hidden border border-white/[0.1] shadow-[0_28px_80px_rgba(0,0,0,0.8)] alpha-checkerboard flex items-center justify-center max-w-full max-h-[62vh] lg:max-h-[72vh]">
-          <!-- Processed (After) Image Layer (Instant GPU CSS filter preview + Canvas Blob swap) -->
-          <img id="img-after-preview" alt="Hasil Olahan" class="block max-w-full max-h-[62vh] lg:max-h-[72vh] w-auto h-auto object-contain pointer-events-none select-none will-change-transform" />
+        <!-- Comparison Viewport Container -->
+        <div id="comparison-wrapper" class="relative rounded-3xl overflow-hidden border border-white/[0.14] shadow-[0_32px_100px_rgba(0,0,0,0.85)] alpha-checkerboard flex items-center justify-center max-w-full max-h-[64vh] lg:max-h-[72vh] transition-transform duration-200 cursor-ew-resize">
+          <!-- Processed (After) Image -->
+          <img id="img-after-preview" alt="Hasil Olahan" class="block max-w-full max-h-[64vh] lg:max-h-[72vh] w-auto h-auto object-contain pointer-events-none select-none transition-[filter] duration-75" />
 
-          <!-- Original (Before) Image Layer (Clipped via clip-path) -->
+          <!-- Original (Before) Image (Clipped) -->
           <img id="img-before-preview" alt="Gambar Asli" class="absolute inset-0 w-full h-full object-contain pointer-events-none select-none" style="clip-path: inset(0 50% 0 0);" />
 
-          <!-- Corner Labels -->
-          <div id="label-before" class="absolute top-3 left-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-white/10 font-mono text-[10px] uppercase tracking-wider text-zinc-300 pointer-events-none">
+          <!-- Overlaid Pill Labels -->
+          <div id="label-before" class="absolute top-4 left-4 px-3 py-1 rounded-xl bg-black/75 backdrop-blur-md border border-white/15 font-mono text-[11px] font-bold uppercase tracking-wider text-zinc-300 pointer-events-none shadow-lg">
             Original
           </div>
-          <div id="label-after" class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-black/70 backdrop-blur-md border border-limeAccent/30 font-mono text-[10px] uppercase tracking-wider text-limeAccent pointer-events-none">
+          <div id="label-after" class="absolute top-4 right-4 px-3 py-1 rounded-xl bg-black/75 backdrop-blur-md border border-limeAccent/40 font-mono text-[11px] font-bold uppercase tracking-wider text-limeAccent pointer-events-none shadow-lg shadow-limeAccent/10">
             Processed
           </div>
 
-          <!-- Interactive Split Divider Line & Handle -->
-          <div id="split-divider" class="absolute top-0 bottom-0 w-0.5 bg-limeAccent shadow-[0_0_12px_rgba(163,230,53,0.9)] cursor-ew-resize z-20" style="left: 50%;">
-            <div id="split-handle" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-9 h-9 rounded-full bg-[#121215] border-2 border-limeAccent shadow-[0_4px_20px_rgba(0,0,0,0.85)] flex items-center justify-center text-limeAccent transition-transform hover:scale-110 active:scale-95">
+          <!-- Interactive Split Divider Line & Neon Glowing Handle -->
+          <div id="split-divider" class="absolute top-0 bottom-0 w-0.5 bg-limeAccent shadow-[0_0_16px_rgba(163,230,53,1)] pointer-events-none z-20" style="left: 50%;">
+            <div id="split-handle" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-10 h-10 rounded-full bg-[#111217] border-2 border-limeAccent shadow-[0_0_24px_rgba(163,230,53,0.65)] flex items-center justify-center text-limeAccent transition-transform duration-150 hover:scale-115 active:scale-95">
               <i data-lucide="chevrons-left-right" class="w-4 h-4"></i>
             </div>
           </div>
         </div>
 
-        <!-- Bottom Hint -->
-        <div class="flex items-center gap-3 text-[11px] text-zinc-400">
-          <span class="flex items-center gap-1.5">
-            <i data-lucide="move-horizontal" class="w-3.5 h-3.5 text-limeAccent"></i>
-            Geser garis pembagi untuk membandingkan detail piksel
-          </span>
+        <!-- Hint -->
+        <div class="flex items-center gap-2 text-[11px] text-zinc-400 font-medium">
+          <i data-lucide="move-horizontal" class="w-3.5 h-3.5 text-limeAccent"></i>
+          <span>Tarik slider di atas gambar untuk membandingkan piksel sebelum vs sesudah</span>
         </div>
       </div>
     </section>
 
-    <!-- Right Floating Control Inspector -->
-    <aside id="control-inspector" class="hidden w-full lg:w-[370px] xl:w-[390px] p-3 sm:p-4 lg:p-5 lg:pl-0 flex-shrink-0 z-30">
-      <div class="h-full max-h-none lg:max-h-[calc(100vh-5.5rem)] rounded-2xl bg-[#121215]/92 backdrop-blur-2xl border border-white/[0.08] shadow-[0_24px_60px_rgba(0,0,0,0.75)] flex flex-col overflow-hidden">
+    <!-- Right Control Panel: Studio Inspector -->
+    <aside id="control-inspector" class="hidden w-full lg:w-[390px] xl:w-[420px] p-4 lg:p-6 lg:pl-0 flex-shrink-0 z-30 transition-all duration-300">
+      <div class="h-full max-h-none lg:max-h-[calc(100vh-5.5rem)] rounded-3xl glass-panel-elevated border border-white/[0.12] shadow-[0_30px_90px_rgba(0,0,0,0.85)] flex flex-col overflow-hidden">
 
         <!-- Inspector Header -->
-        <div class="px-5 py-3.5 border-b border-white/[0.07] flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-limeAccent"></i>
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-200">Studio Inspector</h2>
+        <div class="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-limeAccent/15 border border-limeAccent/30 flex items-center justify-center">
+              <i data-lucide="sliders" class="w-3.5 h-3.5 text-limeAccent"></i>
+            </div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-white">Studio Controls</h2>
           </div>
-          <span id="inspector-filename" class="font-mono text-[11px] text-zinc-400 truncate max-w-[160px]" title="Nama file">image.png</span>
+          <span id="inspector-filename" class="font-mono text-[11px] text-zinc-400 truncate max-w-[170px] bg-black/40 px-2 py-1 rounded-md border border-white/5" title="Nama file">image.png</span>
         </div>
 
-        <!-- Scrollable Controls Body -->
-        <div class="flex-1 overflow-y-auto studio-scroll p-5 space-y-6">
+        <!-- Scrollable Controls List -->
+        <div class="flex-1 overflow-y-auto studio-scroll p-6 space-y-6">
 
-          <!-- SECTION 1: Output Format (Segmented Control Pill) -->
-          <div class="inspector-section space-y-2.5">
+          <!-- 1. Format Output -->
+          <div class="space-y-3">
             <div class="flex items-center justify-between">
-              <label class="text-xs font-medium text-zinc-300">Format Output</label>
-              <span id="format-badge-hint" class="font-mono text-[10px] text-zinc-500">Modern Web</span>
+              <label class="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="file-output" class="w-3.5 h-3.5 text-limeAccent"></i>
+                <span>Format Output</span>
+              </label>
+              <span id="format-badge-hint" class="font-mono text-[10px] text-zinc-400 bg-white/[0.04] px-2 py-0.5 rounded-full border border-white/5">Modern Web</span>
             </div>
 
-            <div id="format-segmented" class="relative grid grid-cols-4 p-1 rounded-xl bg-[#09090B] border border-white/[0.07]">
-              <!-- Animated Active Pill -->
-              <div id="format-active-pill" class="spring-pill absolute top-1 bottom-1 left-1 w-[calc(25%-4px)] rounded-lg bg-[#1E1E24] border border-limeAccent/40 shadow-[0_2px_10px_rgba(0,0,0,0.4)] pointer-events-none"></div>
+            <!-- Segmented Pill with Animation -->
+            <div id="format-segmented" class="relative grid grid-cols-4 p-1 rounded-2xl bg-[#090A0E] border border-white/[0.08]">
+              <div id="format-active-pill" class="spring-trans absolute top-1 bottom-1 left-1 w-[calc(25%-4px)] rounded-xl bg-gradient-to-b from-[#22242F] to-[#171822] border border-limeAccent/40 shadow-[0_4px_14px_rgba(0,0,0,0.6)] pointer-events-none"></div>
 
-              <button type="button" data-format="image/webp" class="format-btn relative z-10 py-1.5 text-xs font-mono font-semibold text-limeAccent transition-colors cursor-pointer">
+              <button type="button" data-format="image/webp" class="format-btn relative z-10 py-2 text-xs font-mono font-bold text-limeAccent transition-all cursor-pointer">
                 WEBP
               </button>
-              <button type="button" data-format="image/jpeg" class="format-btn relative z-10 py-1.5 text-xs font-mono font-medium text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer">
+              <button type="button" data-format="image/jpeg" class="format-btn relative z-10 py-2 text-xs font-mono font-medium text-zinc-400 hover:text-white transition-all cursor-pointer">
                 JPEG
               </button>
-              <button type="button" data-format="image/png" class="format-btn relative z-10 py-1.5 text-xs font-mono font-medium text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer">
+              <button type="button" data-format="image/png" class="format-btn relative z-10 py-2 text-xs font-mono font-medium text-zinc-400 hover:text-white transition-all cursor-pointer">
                 PNG
               </button>
-              <button type="button" data-format="image/avif" class="format-btn relative z-10 py-1.5 text-xs font-mono font-medium text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer">
+              <button type="button" data-format="image/avif" class="format-btn relative z-10 py-2 text-xs font-mono font-medium text-zinc-400 hover:text-white transition-all cursor-pointer">
                 AVIF
               </button>
             </div>
           </div>
 
-          <!-- SECTION 2: Smart Compression Quality -->
-          <div id="quality-section" class="inspector-section space-y-2.5">
+          <!-- 2. Quality Slider -->
+          <div id="quality-section" class="space-y-3">
             <div class="flex items-center justify-between">
-              <label for="slider-quality" class="text-xs font-medium text-zinc-300">Kualitas Kompresi</label>
-              <span id="val-quality" class="font-mono text-xs font-semibold text-limeAccent bg-limeAccent/10 px-2 py-0.5 rounded-md border border-limeAccent/20">82%</span>
+              <label for="slider-quality" class="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="gauge" class="w-3.5 h-3.5 text-cyanAccent"></i>
+                <span>Kualitas Kompresi</span>
+              </label>
+              <span id="val-quality" class="font-mono text-xs font-bold text-limeAccent bg-limeAccent/15 px-2.5 py-0.5 rounded-lg border border-limeAccent/30 shadow-sm">82%</span>
             </div>
             <input id="slider-quality" type="range" min="1" max="100" value="82" class="studio-slider" />
             <div class="flex justify-between font-mono text-[10px] text-zinc-500">
-              <span>1% (Smallest)</span>
-              <span>82% (Balanced)</span>
-              <span>100% (Max)</span>
+              <span>Maksimum Kompresi</span>
+              <span>Rekomendasi (82%)</span>
+              <span>Maksimum Kualitas</span>
             </div>
           </div>
 
-          <hr class="border-white/[0.06]" />
+          <hr class="border-white/[0.08]" />
 
-          <!-- SECTION 3: Resize & Aspect Ratio Lock -->
-          <div class="inspector-section space-y-3">
+          <!-- 3. Dimension & Scaling Engine (up to 8K) -->
+          <div class="space-y-3.5">
             <div class="flex items-center justify-between">
-              <label class="text-xs font-medium text-zinc-300">Dimensi & Skala</label>
-              <span id="scale-percentage-label" class="font-mono text-[11px] text-zinc-400">100%</span>
+              <label class="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
+                <i data-lucide="maximize" class="w-3.5 h-3.5 text-violetAccent"></i>
+                <span>Dimensi & Skala Resolusi</span>
+              </label>
+              <span id="scale-percentage-label" class="font-mono text-[11px] text-zinc-400 bg-white/[0.04] px-2 py-0.5 rounded-md">100%</span>
             </div>
 
-            <div class="flex items-center gap-2">
-              <!-- Width Input -->
+            <!-- Inputs -->
+            <div class="flex items-center gap-2.5">
               <div class="flex-1 relative">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-zinc-500">W</span>
-                <input id="input-width" type="number" min="1" max="16384" class="w-full pl-7 pr-8 py-2 rounded-xl bg-[#09090B] border border-white/[0.08] focus:border-limeAccent/60 focus:outline-none font-mono text-xs text-white" />
-                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-[10px] text-zinc-600">px</span>
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-[11px] font-bold text-zinc-500">W</span>
+                <input id="input-width" type="number" min="1" max="16384" class="w-full pl-8 pr-8 py-2.5 rounded-xl bg-[#0B0C10] border border-white/[0.1] focus:border-limeAccent/70 focus:outline-none font-mono text-xs text-white transition-all shadow-inner" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-zinc-600">px</span>
               </div>
 
-              <!-- Aspect Ratio Lock Button -->
+              <!-- Aspect Lock -->
               <button id="btn-lock-aspect" type="button" title="Kunci Rasio Aspek" aria-pressed="true"
-                class="p-2.5 rounded-xl bg-limeAccent/15 border border-limeAccent/35 text-limeAccent hover:bg-limeAccent/25 transition-colors cursor-pointer">
-                <i id="icon-lock-aspect" data-lucide="lock" class="w-3.5 h-3.5"></i>
+                class="p-3 rounded-xl bg-limeAccent/15 border border-limeAccent/40 text-limeAccent hover:bg-limeAccent/25 active:scale-95 transition-all cursor-pointer shadow-sm">
+                <i id="icon-lock-aspect" data-lucide="lock" class="w-4 h-4"></i>
               </button>
 
-              <!-- Height Input -->
               <div class="flex-1 relative">
-                <span class="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-zinc-500">H</span>
-                <input id="input-height" type="number" min="1" max="16384" class="w-full pl-7 pr-8 py-2 rounded-xl bg-[#09090B] border border-white/[0.08] focus:border-limeAccent/60 focus:outline-none font-mono text-xs text-white" />
-                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 font-mono text-[10px] text-zinc-600">px</span>
+                <span class="absolute left-3 top-1/2 -translate-y-1/2 font-mono text-[11px] font-bold text-zinc-500">H</span>
+                <input id="input-height" type="number" min="1" max="16384" class="w-full pl-8 pr-8 py-2.5 rounded-xl bg-[#0B0C10] border border-white/[0.1] focus:border-limeAccent/70 focus:outline-none font-mono text-xs text-white transition-all shadow-inner" />
+                <span class="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-[10px] text-zinc-600">px</span>
               </div>
             </div>
 
-            <!-- Quick Dimension Presets -->
-            <div class="grid grid-cols-5 gap-1.5">
-              <button type="button" data-preset="0.5" class="preset-btn py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] font-mono text-[11px] text-zinc-300 transition-colors cursor-pointer">50%</button>
-              <button type="button" data-preset="1080" class="preset-btn py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] font-mono text-[11px] text-zinc-300 transition-colors cursor-pointer">1080p</button>
-              <button type="button" data-preset="3840" class="preset-btn py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] font-mono text-[11px] text-zinc-300 transition-colors cursor-pointer">4K</button>
-              <button type="button" data-preset="7680" class="preset-btn py-1.5 rounded-lg bg-limeAccent/10 hover:bg-limeAccent/20 border border-limeAccent/30 font-mono text-[11px] font-semibold text-limeAccent transition-colors cursor-pointer" title="Ultra HD 8K (7680px)">8K</button>
-              <button type="button" data-preset="original" class="preset-btn py-1.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.07] font-mono text-[11px] text-zinc-300 transition-colors cursor-pointer">Orig</button>
+            <!-- Quick Dimension Presets Buttons -->
+            <div class="grid grid-cols-5 gap-2">
+              <button type="button" data-preset="0.5" class="preset-btn py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] active:scale-95 border border-white/[0.08] font-mono text-xs text-zinc-300 font-semibold transition-all cursor-pointer">50%</button>
+              <button type="button" data-preset="1080" class="preset-btn py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] active:scale-95 border border-white/[0.08] font-mono text-xs text-zinc-300 font-semibold transition-all cursor-pointer">1080p</button>
+              <button type="button" data-preset="3840" class="preset-btn py-2 rounded-xl bg-cyanAccent/10 hover:bg-cyanAccent/20 active:scale-95 border border-cyanAccent/30 font-mono text-xs font-bold text-cyanAccent transition-all cursor-pointer">4K</button>
+              <button type="button" data-preset="7680" class="preset-btn py-2 rounded-xl bg-limeAccent/15 hover:bg-limeAccent/25 active:scale-95 border border-limeAccent/40 font-mono text-xs font-bold text-limeAccent transition-all cursor-pointer shadow-[0_0_12px_rgba(163,230,53,0.2)]" title="Ultra HD 8K (7680px)">8K</button>
+              <button type="button" data-preset="original" class="preset-btn py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] active:scale-95 border border-white/[0.08] font-mono text-xs text-zinc-300 font-semibold transition-all cursor-pointer">Orig</button>
             </div>
-            <p class="font-mono text-[10px] text-zinc-500 flex items-center justify-between">
-              <span>Max Engine Output: 8K UHD (7680px+)</span>
-              <span id="uhd-badge" class="hidden text-limeAccent">UHD Active</span>
-            </p>
+
+            <div class="flex items-center justify-between text-[11px] font-mono text-zinc-500 pt-1">
+              <span>Max Canvas Engine: 8K+</span>
+              <span id="uhd-badge" class="hidden text-limeAccent font-bold flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-limeAccent animate-ping"></span>
+                UHD 8K Active
+              </span>
+            </div>
           </div>
 
-          <hr class="border-white/[0.06]" />
+          <hr class="border-white/[0.08]" />
 
-          <!-- SECTION 4: Studio Color & Filter Adjustments -->
-          <div class="inspector-section space-y-3.5">
+          <!-- 4. Studio Color Grading & Look Presets -->
+          <div class="space-y-4">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-2">
-                <label class="text-xs font-medium text-zinc-300">Studio Adjustments</label>
-                <span id="active-preset-badge" class="hidden font-mono text-[10px] px-1.5 py-0.5 rounded bg-limeAccent/15 text-limeAccent border border-limeAccent/30">
+                <label class="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center gap-1.5">
+                  <i data-lucide="palette" class="w-3.5 h-3.5 text-amber-400"></i>
+                  <span>Color & Filters</span>
+                </label>
+                <span id="active-preset-badge" class="hidden font-mono text-[10px] font-bold px-2 py-0.5 rounded-full bg-limeAccent/20 text-limeAccent border border-limeAccent/40">
                   Auto
                 </span>
               </div>
               <button id="btn-reset-filters" type="button" class="text-[11px] font-mono text-zinc-400 hover:text-limeAccent transition-colors cursor-pointer">
-                Reset Filter
+                Reset
               </button>
             </div>
 
-            <!-- Smart Auto-Enhance & Studio Look Presets -->
-            <div class="grid grid-cols-3 gap-1.5">
-              <button id="btn-auto-enhance" data-preset-id="auto" type="button" title="Analisis histogram otomatis untuk pencahayaan & kontras optimal"
-                class="studio-preset-btn py-1.5 px-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] font-mono text-[11px] font-medium text-zinc-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
-                <i data-lucide="wand-2" class="w-3 h-3 text-limeAccent"></i>
+            <!-- Instant Looks -->
+            <div class="grid grid-cols-3 gap-2">
+              <button id="btn-auto-enhance" data-preset-id="auto" type="button" title="Analisis histogram kontras otomatis"
+                class="studio-preset-btn py-2 px-2.5 rounded-xl bg-gradient-to-r from-limeAccent/15 to-emerald-500/15 border border-limeAccent/40 hover:border-limeAccent active:scale-95 font-mono text-xs font-bold text-limeAccent flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm">
+                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
                 <span>Auto</span>
               </button>
               <button type="button" data-preset-id="vivid" data-look="vivid"
-                class="studio-preset-btn py-1.5 px-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] font-mono text-[11px] font-medium text-zinc-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                class="studio-preset-btn py-2 px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] active:scale-95 border border-white/[0.08] font-mono text-xs font-semibold text-zinc-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
                 Vivid
               </button>
               <button type="button" data-preset-id="crisp" data-look="crisp"
-                class="studio-preset-btn py-1.5 px-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] font-mono text-[11px] font-medium text-zinc-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                class="studio-preset-btn py-2 px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] active:scale-95 border border-white/[0.08] font-mono text-xs font-semibold text-zinc-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
                 Crisp
               </button>
               <button type="button" data-preset-id="cinema" data-look="cinema"
-                class="studio-preset-btn py-1.5 px-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] font-mono text-[11px] font-medium text-zinc-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                class="studio-preset-btn py-2 px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] active:scale-95 border border-white/[0.08] font-mono text-xs font-semibold text-zinc-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
                 Cinema
               </button>
               <button type="button" data-preset-id="noir" data-look="noir"
-                class="studio-preset-btn py-1.5 px-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] font-mono text-[11px] font-medium text-zinc-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                class="studio-preset-btn py-2 px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] active:scale-95 border border-white/[0.08] font-mono text-xs font-semibold text-zinc-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
                 Noir
               </button>
               <button type="button" data-preset-id="soft" data-look="soft"
-                class="studio-preset-btn py-1.5 px-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] font-mono text-[11px] font-medium text-zinc-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
+                class="studio-preset-btn py-2 px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] active:scale-95 border border-white/[0.08] font-mono text-xs font-semibold text-zinc-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer">
                 Soft
               </button>
             </div>
 
-            <!-- Brightness -->
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-xs">
-                <span class="text-zinc-400">Brightness</span>
-                <span id="val-brightness" class="font-mono text-[11px] text-zinc-200">100%</span>
+            <!-- Fine-Tune Sliders -->
+            <div class="space-y-3 pt-1">
+              <!-- Brightness -->
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs font-medium">
+                  <span class="text-zinc-400">Brightness</span>
+                  <span id="val-brightness" class="font-mono text-[11px] text-zinc-200">100%</span>
+                </div>
+                <input id="slider-brightness" type="range" min="20" max="200" value="100" class="studio-slider" />
               </div>
-              <input id="slider-brightness" type="range" min="20" max="200" value="100" class="studio-slider" />
-            </div>
 
-            <!-- Contrast -->
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-xs">
-                <span class="text-zinc-400">Contrast</span>
-                <span id="val-contrast" class="font-mono text-[11px] text-zinc-200">100%</span>
+              <!-- Contrast -->
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs font-medium">
+                  <span class="text-zinc-400">Contrast</span>
+                  <span id="val-contrast" class="font-mono text-[11px] text-zinc-200">100%</span>
+                </div>
+                <input id="slider-contrast" type="range" min="20" max="200" value="100" class="studio-slider" />
               </div>
-              <input id="slider-contrast" type="range" min="20" max="200" value="100" class="studio-slider" />
-            </div>
 
-            <!-- Saturation -->
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-xs">
-                <span class="text-zinc-400">Saturation</span>
-                <span id="val-saturation" class="font-mono text-[11px] text-zinc-200">100%</span>
+              <!-- Saturation -->
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs font-medium">
+                  <span class="text-zinc-400">Saturation</span>
+                  <span id="val-saturation" class="font-mono text-[11px] text-zinc-200">100%</span>
+                </div>
+                <input id="slider-saturation" type="range" min="0" max="200" value="100" class="studio-slider" />
               </div>
-              <input id="slider-saturation" type="range" min="0" max="200" value="100" class="studio-slider" />
-            </div>
 
-            <!-- Grayscale -->
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-xs">
-                <span class="text-zinc-400">Grayscale</span>
-                <span id="val-grayscale" class="font-mono text-[11px] text-zinc-200">0%</span>
+              <!-- Grayscale -->
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs font-medium">
+                  <span class="text-zinc-400">Grayscale</span>
+                  <span id="val-grayscale" class="font-mono text-[11px] text-zinc-200">0%</span>
+                </div>
+                <input id="slider-grayscale" type="range" min="0" max="100" value="0" class="studio-slider" />
               </div>
-              <input id="slider-grayscale" type="range" min="0" max="100" value="0" class="studio-slider" />
-            </div>
 
-            <!-- Blur -->
-            <div class="space-y-1.5">
-              <div class="flex justify-between text-xs">
-                <span class="text-zinc-400">Gaussian Blur</span>
-                <span id="val-blur" class="font-mono text-[11px] text-zinc-200">0px</span>
+              <!-- Blur -->
+              <div class="space-y-1.5">
+                <div class="flex justify-between text-xs font-medium">
+                  <span class="text-zinc-400">Gaussian Blur</span>
+                  <span id="val-blur" class="font-mono text-[11px] text-zinc-200">0px</span>
+                </div>
+                <input id="slider-blur" type="range" min="0" max="20" step="0.5" value="0" class="studio-slider" />
               </div>
-              <input id="slider-blur" type="range" min="0" max="20" step="0.5" value="0" class="studio-slider" />
             </div>
           </div>
 
         </div>
 
-        <!-- Sticky Bottom Export / Download Bar -->
-        <div class="p-4 border-t border-white/[0.08] bg-[#0E0E11]">
+        <!-- Sticky Bottom Export / Download Button -->
+        <div class="p-5 border-t border-white/[0.08] bg-[#0A0B10]/95 backdrop-blur-xl">
           <button id="btn-download" type="button"
-            class="w-full py-3 px-4 rounded-xl bg-limeAccent hover:brightness-105 active:scale-[0.99] text-obsidian font-semibold text-sm flex items-center justify-center gap-2 shadow-[0_8px_28px_rgba(163,230,53,0.28)] transition cursor-pointer">
+            class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-limeAccent to-[#84CC16] hover:brightness-110 active:scale-[0.98] text-obsidian font-extrabold text-sm flex items-center justify-center gap-2.5 shadow-[0_10px_35px_rgba(163,230,53,0.35)] transition-all cursor-pointer shimmer-btn">
             <i data-lucide="download" class="w-4 h-4"></i>
             <span id="btn-download-label">Unduh Gambar (WEBP)</span>
           </button>
@@ -516,96 +681,96 @@
     </aside>
   </main>
 
-  <!-- Floating Toast Notification -->
-  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2"></div>
+  <!-- Dynamic Glass Floating Toast Notification -->
+  <div id="toast-container" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2.5"></div>
 
-  <!-- Studio Guide & System Documentation Modal -->
-  <div id="guide-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md">
-    <div id="guide-modal-card" class="w-full max-w-2xl max-h-[86vh] rounded-3xl bg-[#121215] border border-white/[0.1] shadow-[0_32px_90px_rgba(0,0,0,0.9)] flex flex-col overflow-hidden">
+  <!-- Studio Documentation & Guide Modal -->
+  <div id="guide-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xl transition-all duration-300">
+    <div id="guide-modal-card" class="w-full max-w-2xl max-h-[88vh] rounded-[28px] glass-panel-elevated border border-white/[0.14] shadow-[0_35px_100px_rgba(0,0,0,0.95)] flex flex-col overflow-hidden">
       <!-- Modal Header -->
-      <div class="px-6 py-4 border-b border-white/[0.08] flex items-center justify-between bg-[#151519]">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-xl bg-limeAccent/15 border border-limeAccent/30 flex items-center justify-center">
+      <div class="px-6 py-5 border-b border-white/[0.08] flex items-center justify-between bg-white/[0.02]">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-limeAccent/15 border border-limeAccent/30 flex items-center justify-center shadow-md">
             <i data-lucide="sparkles" class="w-4 h-4 text-limeAccent"></i>
           </div>
           <div>
-            <h2 class="text-sm sm:text-base font-semibold text-white">Panduan & Kegunaan PixelForge Local</h2>
-            <p class="text-[11px] text-zinc-400">Studio Pemrosesan Media Sisi Klien (Up to 8K UHD)</p>
+            <h2 class="text-base font-bold text-white">Panduan & Arsitektur PixelForge</h2>
+            <p class="text-xs text-zinc-400">Pemrosesan Gambar Berkecepatan Tinggi (Up to 8K UHD)</p>
           </div>
         </div>
-        <button id="btn-close-guide" type="button" class="p-2 rounded-xl bg-white/[0.05] hover:bg-white/[0.1] text-zinc-400 hover:text-white transition-colors cursor-pointer">
+        <button id="btn-close-guide" type="button" class="p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] text-zinc-400 hover:text-white transition-all cursor-pointer">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <!-- Modal Content -->
-      <div class="flex-1 overflow-y-auto studio-scroll p-6 space-y-6 text-xs sm:text-sm text-zinc-300 leading-relaxed">
-        <div class="p-4 rounded-2xl bg-[#09090B] border border-white/[0.07] space-y-2">
-          <h3 class="text-xs font-mono uppercase tracking-wider text-limeAccent font-semibold">01. Untuk Apa Sistem Ini?</h3>
-          <p class="text-zinc-300 text-xs sm:text-sm">
-            <strong>PixelForge Local</strong> adalah aplikasi studio pengolahan, kompresi, konversi format, dan peningkatan skala resolusi gambar hingga <strong>8K UHD (7680px)</strong> yang berjalan <strong>100% secara lokal di dalam browser Anda</strong> menggunakan teknologi <em>HTML5 Canvas API</em>. Tidak ada satu pun piksel gambar yang dikirim ke server internet.
+      <!-- Modal Body -->
+      <div class="flex-1 overflow-y-auto studio-scroll p-6 sm:p-7 space-y-6 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+        <div class="p-4 rounded-2xl bg-white/[0.03] border border-white/[0.08] space-y-2">
+          <h3 class="text-xs font-mono uppercase tracking-wider text-limeAccent font-bold">01. Arsitektur Zero Server Upload</h3>
+          <p class="text-zinc-300">
+            <strong>PixelForge Local</strong> memproses foto Anda <strong>100% di memori browser pengguna</strong> menggunakan <em>HTML5 Canvas 2D Context + GPU Offscreen Buffer</em>. Tidak ada gambar yang diunggah ke internet ataupun server pihak ketiga, menjadikannya sangat aman untuk dokumen rahasia.
           </p>
         </div>
 
-        <div class="space-y-2.5">
-          <h3 class="text-xs font-mono uppercase tracking-wider text-zinc-400 font-semibold">02. Kegunaan Utama & Studi Kasus</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.07] space-y-1">
-              <div class="flex items-center gap-2 text-white font-semibold text-xs">
+        <div class="space-y-3">
+          <h3 class="text-xs font-mono uppercase tracking-wider text-zinc-400 font-bold">02. Kemampuan Utama</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-1.5">
+              <div class="flex items-center gap-2 text-white font-bold text-xs">
                 <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400"></i>
-                <span>Privasi Dokumen Sensitif</span>
+                <span>Privasi Tingkat Dokumen Negara</span>
               </div>
-              <p class="text-xs text-zinc-400">Aman untuk mengolah foto KTP, dokumen kontrak, desain rahasia perusahaan, atau aset medis karena bekerja sepenuhnya offline.</p>
+              <p class="text-xs text-zinc-400">Aman memproses KTP, paspor, rekam medis, dan aset korporat rahasia tanpa resiko kebocoran data jaringan.</p>
             </div>
 
-            <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.07] space-y-1">
-              <div class="flex items-center gap-2 text-white font-semibold text-xs">
+            <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-1.5">
+              <div class="flex items-center gap-2 text-white font-bold text-xs">
                 <i data-lucide="zap" class="w-4 h-4 text-limeAccent"></i>
-                <span>Optimasi Kecepatan Website</span>
+                <span>Kompresi WEBP / AVIF Ekstrem</span>
               </div>
-              <p class="text-xs text-zinc-400">Ubah gambar berat (PNG/JPEG) menjadi format modern <strong>WEBP</strong> atau <strong>AVIF</strong> dengan penghematan ukuran hingga 70%–90% untuk skor SEO tinggi.</p>
+              <p class="text-xs text-zinc-400">Hemat ukuran file hingga 80%–90% dengan kejernihan visual yang tetap terjaga untuk loading website kilat.</p>
             </div>
 
-            <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.07] space-y-1">
-              <div class="flex items-center gap-2 text-white font-semibold text-xs">
-                <i data-lucide="maximize-2" class="w-4 h-4 text-amber-400"></i>
-                <span>Skalabilitas hingga 4K & 8K</span>
+            <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-1.5">
+              <div class="flex items-center gap-2 text-white font-bold text-xs">
+                <i data-lucide="maximize-2" class="w-4 h-4 text-cyanAccent"></i>
+                <span>Dukungan Resolusi hingga 8K</span>
               </div>
-              <p class="text-xs text-zinc-400">Ubah ukuran kanvas secara presisi hingga resolusi <strong>4K (3840px)</strong> atau <strong>8K (7680px)</strong> untuk kebutuhan cetak besar, layar retina, atau wallpaper.</p>
+              <p class="text-xs text-zinc-400">Ubah skala gambar secara instan hingga <strong>4K (3840px)</strong> atau <strong>8K UHD (7680px)</strong> untuk cetak baliho atau wallpaper retina.</p>
             </div>
 
-            <div class="p-3.5 rounded-2xl bg-white/[0.03] border border-white/[0.07] space-y-1">
-              <div class="flex items-center gap-2 text-white font-semibold text-xs">
-                <i data-lucide="sliders" class="w-4 h-4 text-sky-400"></i>
-                <span>Color Grading & Inspeksi</span>
+            <div class="p-4 rounded-2xl bg-white/[0.02] border border-white/[0.06] space-y-1.5">
+              <div class="flex items-center gap-2 text-white font-bold text-xs">
+                <i data-lucide="sliders" class="w-4 h-4 text-amber-400"></i>
+                <span>60FPS Live GPU Preview</span>
               </div>
-              <p class="text-xs text-zinc-400">Atur kecerahan, kontras, saturasi, hingga preset otomatis secara real-time sambil membandingkan ketajaman via garis geser <em>Before / After</em>.</p>
+              <p class="text-xs text-zinc-400">Filter CSS perangkat keras diterapkan instan saat slider digeser sehingga tidak akan ada lag atau patah-patah.</p>
             </div>
           </div>
         </div>
 
-        <div class="space-y-2.5">
-          <h3 class="text-xs font-mono uppercase tracking-wider text-zinc-400 font-semibold">03. Langkah Penggunaan Cepat</h3>
+        <div class="space-y-3">
+          <h3 class="text-xs font-mono uppercase tracking-wider text-zinc-400 font-bold">03. Cara Pakai Cepat</h3>
           <ol class="space-y-2 text-xs text-zinc-300 list-decimal list-inside bg-white/[0.02] p-4 rounded-2xl border border-white/[0.06]">
-            <li><strong>Muat Gambar:</strong> Klik area tengah, seret file gambar ke layar, atau tekan <code class="font-mono text-limeAccent bg-white/10 px-1.5 py-0.5 rounded">Ctrl + V</code> langsung dari clipboard.</li>
-            <li><strong>Pilih Resolusi & Format:</strong> Di panel kanan, pilih preset <strong>1080p</strong>, <strong>4K</strong>, atau <strong>8K</strong>, lalu pilih format target (<strong>WEBP</strong> direkomendasikan).</li>
-            <li><strong>Inspeksi Visual:</strong> Geser garis vertikal hijau di tengah gambar untuk melihat perbandingan detail sebelum dan sesudah pemrosesan.</li>
-            <li><strong>Unduh Hasil:</strong> Klik tombol <strong>Unduh Gambar</strong> di pojok kanan bawah untuk menyimpan hasil seketika.</li>
+            <li><strong>Pilih atau Paste Gambar:</strong> Drag file ke kotak tengah atau cukup tekan <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-limeAccent font-mono">Ctrl + V</kbd>.</li>
+            <li><strong>Atur Dimensi & Format:</strong> Tentukan ukuran (1080p, 4K, 8K) dan pilih format output (WEBP/AVIF disarankan).</li>
+            <li><strong>Bandingkan Detail:</strong> Geser garis neon di tengah gambar untuk melihat perbandingan kualitas sebelum vs sesudah.</li>
+            <li><strong>Download:</strong> Klik tombol hijau <strong>Unduh Gambar</strong> di pojok kanan bawah.</li>
           </ol>
         </div>
       </div>
 
       <!-- Modal Footer -->
-      <div class="px-6 py-3.5 border-t border-white/[0.08] bg-[#0E0E11] flex items-center justify-between">
-        <span class="font-mono text-[11px] text-zinc-500">Zero Server • HTML5 Canvas Engine</span>
-        <button id="btn-confirm-guide" type="button" class="px-4 py-2 rounded-xl bg-limeAccent text-obsidian font-semibold text-xs hover:brightness-105 transition cursor-pointer">
-          Mengerti, Mulai Studio
+      <div class="px-6 py-4 border-t border-white/[0.08] bg-[#0A0B10] flex items-center justify-between">
+        <span class="font-mono text-[11px] text-zinc-500">100% Offline • HTML5 Canvas API Engine</span>
+        <button id="btn-confirm-guide" type="button" class="px-5 py-2.5 rounded-xl bg-limeAccent text-obsidian font-bold text-xs hover:brightness-110 active:scale-95 transition-all cursor-pointer">
+          Mengerti, Mulai Pakai
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Standard Script (Runs reliably even on local file:// protocol without CORS module blocking) -->
+  <!-- High Performance Standard Engine Script -->
   <script>
     (function () {
       if (window.lucide) {
@@ -613,7 +778,7 @@
       }
 
       /* ==========================================================================
-         1. STATE MANAGEMENT
+         1. APPLICATION STATE
          ========================================================================== */
       const state = {
         hasImage: false,
@@ -644,7 +809,7 @@
       };
 
       /* ==========================================================================
-         2. FAST CANVAS PROCESSING ENGINE (ZERO BASE64 OVERHEAD)
+         2. ULTRA-PERFORMANCE CANVAS ENGINE (BLOB-FIRST, ZERO BASE64 LAG)
          ========================================================================== */
       class CanvasProcessorEngine {
         constructor() {
@@ -671,10 +836,6 @@
           });
         }
 
-        /**
-         * Uses URL.createObjectURL instead of FileReader Base64 for instant 0ms loading
-         * even for huge 4K/8K photos on local disk.
-         */
         loadFile(file) {
           return new Promise((resolve, reject) => {
             if (!file) {
@@ -684,7 +845,7 @@
             const isImageMime = file.type && file.type.startsWith('image/');
             const isImageExt = /\.(png|jpe?g|webp|avif|gif|bmp|svg)$/i.test(file.name || '');
             if (!isImageMime && !isImageExt) {
-              reject(new Error('Format file tidak didukung. Harap pilih file gambar.'));
+              reject(new Error('Format file tidak didukung. Harap pilih gambar (PNG, JPG, WEBP, AVIF).'));
               return;
             }
 
@@ -812,7 +973,7 @@
       const engine = new CanvasProcessorEngine();
 
       /* ==========================================================================
-         3. UI HELPERS & INSTANT FEEDBACK
+         3. FORMATTING & TOAST HELPERS
          ========================================================================== */
       function formatBytes(bytes) {
         if (!bytes || bytes <= 0) return '0 B';
@@ -833,11 +994,11 @@
           if (diffPercent <= 0) {
             statDeltaBadge.textContent = `${diffPercent}%`;
             statDeltaBadge.className =
-              'font-mono text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+              'font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-sm';
           } else {
             statDeltaBadge.textContent = `+${diffPercent}%`;
             statDeltaBadge.className =
-              'font-mono text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30';
+              'font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/40 shadow-sm';
           }
         }
       }
@@ -845,13 +1006,13 @@
       function showToast(message, type = 'success') {
         const container = document.getElementById('toast-container');
         const toast = document.createElement('div');
-        const iconName = type === 'error' ? 'alert-circle' : 'check-circle-2';
+        const iconName = type === 'error' ? 'alert-triangle' : 'check-circle-2';
         const accentClass =
           type === 'error'
-            ? 'border-red-500/40 text-red-300 bg-[#181214]/95'
-            : 'border-limeAccent/40 text-zinc-100 bg-[#121215]/95';
+            ? 'border-red-500/40 text-red-200 bg-[#1A0E12]/95 shadow-[0_12px_36px_rgba(239,68,68,0.25)]'
+            : 'border-limeAccent/40 text-zinc-100 bg-[#12141A]/95 shadow-[0_12px_36px_rgba(163,230,53,0.25)]';
 
-        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-2xl border backdrop-blur-xl shadow-[0_14px_40px_rgba(0,0,0,0.8)] text-xs font-medium transition-all duration-200 opacity-0 translate-y-2 ${accentClass}`;
+        toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl border backdrop-blur-2xl text-xs font-semibold transition-all duration-300 opacity-0 translate-y-3 ${accentClass}`;
         toast.innerHTML = `
           <i data-lucide="${iconName}" class="w-4 h-4 ${type === 'error' ? 'text-red-400' : 'text-limeAccent'}"></i>
           <span>${message}</span>
@@ -861,18 +1022,18 @@
         if (window.lucide) window.lucide.createIcons({ nodes: [toast] });
 
         requestAnimationFrame(() => {
-          toast.classList.remove('opacity-0', 'translate-y-2');
+          toast.classList.remove('opacity-0', 'translate-y-3');
           toast.classList.add('opacity-100', 'translate-y-0');
         });
 
         setTimeout(() => {
-          toast.classList.add('opacity-0', 'translate-y-2');
-          setTimeout(() => toast.remove(), 220);
-        }, 2500);
+          toast.classList.add('opacity-0', 'translate-y-3');
+          setTimeout(() => toast.remove(), 250);
+        }, 2600);
       }
 
       /* ==========================================================================
-         4. DOM REFERENCES & ULTRA-RESPONSIVE RENDER PIPELINE
+         4. DOM ELEMENT BINDINGS
          ========================================================================== */
       const dom = {
         fileInput: document.getElementById('file-input'),
@@ -932,20 +1093,16 @@
       function updateUhdIndicator() {
         const maxDim = Math.max(state.width, state.height);
         if (maxDim >= 7680) {
-          dom.uhdBadge.textContent = '8K UHD Active';
+          dom.uhdBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-limeAccent animate-ping"></span> 8K UHD Active`;
           dom.uhdBadge.classList.remove('hidden');
         } else if (maxDim >= 3840) {
-          dom.uhdBadge.textContent = '4K UHD Active';
+          dom.uhdBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-cyanAccent animate-ping"></span> 4K UHD Active`;
           dom.uhdBadge.classList.remove('hidden');
         } else {
           dom.uhdBadge.classList.add('hidden');
         }
       }
 
-      /**
-       * Instant 60fps Live GPU Preview via CSS Filter on imgAfter
-       * + Debounced Offscreen Canvas Blob Encoding so sliders NEVER lag.
-       */
       function applyInstantPreview() {
         if (!state.hasImage) return;
         dom.imgAfter.style.filter = engine.buildFilterString(state.filters);
@@ -959,7 +1116,7 @@
         clearTimeout(encodeDebounceTimer);
         dom.statNewSize.textContent = 'Menghitung...';
 
-        const delay = immediate ? 16 : 180;
+        const delay = immediate ? 16 : 140;
         encodeDebounceTimer = setTimeout(() => {
           executeCanvasEncode();
         }, delay);
@@ -992,7 +1149,6 @@
           state.processedObjectUrl = URL.createObjectURL(blob);
           state.processedFileSize = blob.size;
 
-          // Update preview image with actual compressed artifact (remove CSS filter once baked)
           dom.imgAfter.onload = () => {
             dom.imgAfter.style.filter = 'none';
           };
@@ -1000,7 +1156,7 @@
           updateFileSizeStats(blob.size, state.originalFileSize);
         } catch (err) {
           console.error(err);
-          showToast(err.message || 'Gagal merender gambar.', 'error');
+          showToast(err.message || 'Gagal memproses gambar.', 'error');
         } finally {
           isEncoding = false;
           if (queuedEncode) {
@@ -1011,7 +1167,7 @@
       }
 
       /* ==========================================================================
-         5. IMAGE INGESTION (CLICK, DRAG-DROP, CLIPBOARD PASTE)
+         5. FILE INGESTION (CLICK, DRAG, PASTE)
          ========================================================================== */
       async function handleIncomingFile(file) {
         try {
@@ -1032,7 +1188,7 @@
           state.width = meta.width;
           state.height = meta.height;
 
-          // Show images immediately (0ms delay)
+          // 0ms instant display
           dom.imgBefore.src = meta.objectUrl;
           dom.imgAfter.style.filter = engine.buildFilterString(state.filters);
           dom.imgAfter.src = meta.objectUrl;
@@ -1052,15 +1208,12 @@
 
           updateSplitSlider(50);
           showToast(`Gambar dimuat (${meta.width}×${meta.height} px)`);
-
-          // Run initial blob compression asynchronously so UI stays completely unblocked
           scheduleRender(true);
         } catch (err) {
           showToast(err.message || 'Gagal memuat file gambar.', 'error');
         }
       }
 
-      // Keyboard accessibility for label dropzone
       dom.dropzoneCard.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
@@ -1079,15 +1232,14 @@
         dom.fileInput.click();
       });
 
-      // Drag & Drop Interactions
+      // Drag & Drop
       let dragCounter = 0;
-
       window.addEventListener('dragenter', (e) => {
         e.preventDefault();
         dragCounter++;
         if (!state.hasImage) {
-          dom.dropzoneCard.classList.add('border-limeAccent', 'bg-[#161815]/95');
-          dom.dropzoneIconWrap.classList.add('-translate-y-2', 'scale-105');
+          dom.dropzoneCard.classList.add('border-limeAccent', 'scale-[1.02]');
+          dom.dropzoneIconWrap.classList.add('-translate-y-2', 'scale-110');
         }
       });
 
@@ -1096,8 +1248,8 @@
         dragCounter--;
         if (dragCounter <= 0) {
           dragCounter = 0;
-          dom.dropzoneCard.classList.remove('border-limeAccent', 'bg-[#161815]/95');
-          dom.dropzoneIconWrap.classList.remove('-translate-y-2', 'scale-105');
+          dom.dropzoneCard.classList.remove('border-limeAccent', 'scale-[1.02]');
+          dom.dropzoneIconWrap.classList.remove('-translate-y-2', 'scale-110');
         }
       });
 
@@ -1106,15 +1258,15 @@
       window.addEventListener('drop', (e) => {
         e.preventDefault();
         dragCounter = 0;
-        dom.dropzoneCard.classList.remove('border-limeAccent', 'bg-[#161815]/95');
-        dom.dropzoneIconWrap.classList.remove('-translate-y-2', 'scale-105');
+        dom.dropzoneCard.classList.remove('border-limeAccent', 'scale-[1.02]');
+        dom.dropzoneIconWrap.classList.remove('-translate-y-2', 'scale-110');
 
         if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
           handleIncomingFile(e.dataTransfer.files[0]);
         }
       });
 
-      // Clipboard Paste Support
+      // Clipboard Paste
       window.addEventListener('paste', (e) => {
         const items = e.clipboardData?.items;
         if (!items) return;
@@ -1150,7 +1302,7 @@
         }
       });
 
-      // Guide Modal Controls
+      // Guide Modal
       function openGuideModal() {
         dom.guideModal.classList.remove('hidden');
       }
@@ -1170,7 +1322,7 @@
       });
 
       /* ==========================================================================
-         6. BEFORE / AFTER INTERACTIVE SPLIT-SLIDER
+         6. BEFORE / AFTER SPLIT-SLIDER ENGINE
          ========================================================================== */
       let isDraggingSplit = false;
 
@@ -1206,13 +1358,13 @@
       });
 
       /* ==========================================================================
-         7. INSPECTOR CONTROLS & STUDIO PRESETS
+         7. CONTROLS, DIMENSIONS & PRESETS
          ========================================================================== */
       const formatHints = {
         'image/webp': 'Modern Web • Alpha',
         'image/jpeg': 'Compact Photo • No Alpha',
         'image/png': 'Lossless • Alpha',
-        'image/avif': 'Next-Gen Compression',
+        'image/avif': 'Next-Gen Ultra Compact',
       };
 
       dom.formatButtons.forEach((btn, index) => {
@@ -1227,20 +1379,20 @@
           dom.formatActivePill.style.transform = `translateX(${index * 100}%)`;
 
           dom.formatButtons.forEach((b) => {
-            b.classList.remove('text-limeAccent', 'font-semibold');
+            b.classList.remove('text-limeAccent', 'font-bold');
             b.classList.add('text-zinc-400', 'font-medium');
           });
           btn.classList.remove('text-zinc-400', 'font-medium');
-          btn.classList.add('text-limeAccent', 'font-semibold');
+          btn.classList.add('text-limeAccent', 'font-bold');
 
           dom.formatBadgeHint.textContent = formatHints[selectedFormat] || '';
           const extLabel = selectedFormat.split('/')[1].toUpperCase();
           dom.btnDownloadLabel.textContent = `Unduh Gambar (${extLabel})`;
 
           if (selectedFormat === 'image/png') {
-            dom.qualitySection.classList.add('opacity-45', 'pointer-events-none');
+            dom.qualitySection.classList.add('opacity-40', 'pointer-events-none');
           } else {
-            dom.qualitySection.classList.remove('opacity-45', 'pointer-events-none');
+            dom.qualitySection.classList.remove('opacity-40', 'pointer-events-none');
           }
 
           scheduleRender(true);
@@ -1267,8 +1419,8 @@
 
         if (state.lockAspect) {
           dom.btnLockAspect.className =
-            'p-2.5 rounded-xl bg-limeAccent/15 border border-limeAccent/35 text-limeAccent hover:bg-limeAccent/25 transition-colors cursor-pointer';
-          dom.btnLockAspect.innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5"></i>';
+            'p-3 rounded-xl bg-limeAccent/15 border border-limeAccent/40 text-limeAccent hover:bg-limeAccent/25 active:scale-95 transition-all cursor-pointer shadow-sm';
+          dom.btnLockAspect.innerHTML = '<i data-lucide="lock" class="w-4 h-4"></i>';
           if (state.width > 0) {
             state.height = Math.max(1, Math.round(state.width / state.aspectRatio));
             dom.inputHeight.value = state.height;
@@ -1277,8 +1429,8 @@
           }
         } else {
           dom.btnLockAspect.className =
-            'p-2.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-zinc-400 hover:text-zinc-200 transition-colors cursor-pointer';
-          dom.btnLockAspect.innerHTML = '<i data-lucide="unlock" class="w-3.5 h-3.5"></i>';
+            'p-3 rounded-xl bg-white/[0.04] border border-white/[0.08] text-zinc-400 hover:text-zinc-200 active:scale-95 transition-all cursor-pointer';
+          dom.btnLockAspect.innerHTML = '<i data-lucide="unlock" class="w-4 h-4"></i>';
         }
         if (window.lucide) window.lucide.createIcons({ nodes: [dom.btnLockAspect] });
       });
@@ -1337,18 +1489,18 @@
           scheduleRender(true);
 
           if (preset === '7680') {
-            showToast(`Resolusi ditingkatkan ke 8K UHD (${newW}×${newH} px)`);
+            showToast(`Resolusi 8K UHD aktif (${newW}×${newH} px)`);
           } else if (preset === '3840') {
-            showToast(`Resolusi diatur ke 4K UHD (${newW}×${newH} px)`);
+            showToast(`Resolusi 4K UHD aktif (${newW}×${newH} px)`);
           }
         });
       });
 
-      // Studio Filter Sliders & Active Preset Highlighting
-      const PRESET_BTN_BASE_CLASS =
-        'studio-preset-btn py-1.5 px-2 rounded-lg bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] font-mono text-[11px] font-medium text-zinc-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer';
-      const PRESET_BTN_ACTIVE_CLASS =
-        'studio-preset-btn py-1.5 px-2 rounded-lg bg-limeAccent/20 border border-limeAccent text-limeAccent font-mono text-[11px] font-semibold shadow-[0_0_16px_rgba(163,230,53,0.22)] flex items-center justify-center gap-1.5 transition-all cursor-pointer';
+      // Filter Looks
+      const PRESET_BTN_BASE =
+        'studio-preset-btn py-2 px-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.1] active:scale-95 border border-white/[0.08] font-mono text-xs font-semibold text-zinc-300 flex items-center justify-center gap-1.5 transition-all cursor-pointer';
+      const PRESET_BTN_ACTIVE =
+        'studio-preset-btn py-2 px-2.5 rounded-xl bg-limeAccent/20 border border-limeAccent text-limeAccent font-mono text-xs font-bold shadow-[0_0_18px_rgba(163,230,53,0.3)] flex items-center justify-center gap-1.5 transition-all cursor-pointer';
 
       const PRESET_LABELS = {
         auto: 'Auto',
@@ -1370,7 +1522,7 @@
       function setActiveStudioPreset(presetId) {
         state.activePreset = presetId;
         dom.studioPresetButtons.forEach((btn) => {
-          btn.className = btn.dataset.presetId === presetId ? PRESET_BTN_ACTIVE_CLASS : PRESET_BTN_BASE_CLASS;
+          btn.className = btn.dataset.presetId === presetId ? PRESET_BTN_ACTIVE : PRESET_BTN_BASE;
         });
 
         if (presetId && PRESET_LABELS[presetId]) {
@@ -1404,7 +1556,7 @@
         syncFilterControlsUI();
         setActiveStudioPreset('auto');
         scheduleRender(true);
-        showToast('Preset Auto diterapkan');
+        showToast('Preset Auto Histogram diterapkan');
       });
 
       dom.studioPresetButtons.forEach((btn) => {
@@ -1445,19 +1597,18 @@
         syncFilterControlsUI();
         setActiveStudioPreset(null);
         scheduleRender(true);
-        showToast('Filter dikembalikan ke semula');
+        showToast('Filter dikembalikan ke normal');
       });
 
       /* ==========================================================================
-         8. INSTANT CLIENT-SIDE DOWNLOAD
+         8. DOWNLOAD ACTION
          ========================================================================== */
       dom.btnDownload.addEventListener('click', async () => {
         if (!state.hasImage) {
-          showToast('Silakan unggah gambar terlebih dahulu.', 'error');
+          showToast('Silakan masukkan gambar terlebih dahulu.', 'error');
           return;
         }
 
-        // Ensure latest blob is encoded if user clicks download immediately after dragging a slider
         if (!state.processedBlob || isEncoding) {
           await executeCanvasEncode();
         }
@@ -1487,15 +1638,15 @@
       });
 
       /* ==========================================================================
-         9. INITIALIZATION
+         9. INIT
          ========================================================================== */
       (async function init() {
         state.isAvifSupported = await engine.detectAvifSupport();
         if (!state.isAvifSupported) {
           const avifBtn = document.querySelector('[data-format="image/avif"]');
           if (avifBtn) {
-            avifBtn.classList.add('opacity-40');
-            avifBtn.title = 'AVIF tidak didukung oleh browser ini';
+            avifBtn.classList.add('opacity-30', 'cursor-not-allowed');
+            avifBtn.title = 'AVIF encoder tidak didukung oleh browser ini';
           }
         }
       })();
